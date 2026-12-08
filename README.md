@@ -74,7 +74,9 @@ The database limits accepted submissions to five per ten-minute bucket for each 
 
 ### Optional email notifications
 
-Add a domain or subdomain you own in Resend, publish the DNS records listed in its dashboard, and wait for verification. Create a sending API key for that domain and enter it as `RESEND_API_KEY` with a matching `CONTACT_FROM` address. Gmail is the receiving address, while the client’s submitted email is the Reply-To address. An enquiry is saved before notification is attempted. A provider error leaves it available in the admin inbox. [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)
+Verify a domain or subdomain you control in Resend using the DNS records from its dashboard. In Vercel Production, set a sending API key as the secret `RESEND_API_KEY` and a matching sender such as `SK.dev <portfolio@your-domain.example>` as `CONTACT_FROM`. Keep `SITE_URL` set to the public portfolio URL so the email can link to the private admin dashboard. New enquiries are saved in Supabase before Resend is called. Each email includes the submitted details, submission time, and the client’s email as Reply-To. Provider failure leaves the enquiry available in the inbox. [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)
+
+Resend’s `onboarding@resend.dev` sender is for tests to the email address associated with the Resend account. Leave `CONTACT_FROM` unset on the public deployment until there is a verified sender. Gmail SMTP is a separate option that requires Gmail authentication and an SMTP integration. Google app passwords require a Google account with 2-Step Verification and app password availability. [Resend testing reference](https://resend.com/docs/dashboard/emails/send-test-emails) · [Google app passwords](https://support.google.com/accounts/answer/185833)
 
 
 ## Checks

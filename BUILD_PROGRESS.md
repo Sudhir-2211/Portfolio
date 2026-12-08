@@ -69,3 +69,8 @@
 - Confirmed that the existing production Supabase variables work and added production-only `SITE_URL`. Administrator membership remains in Supabase. Resend requires no changes for enquiries to be stored.
 - All 24 public browser checks passed on the deployed website. Verified production password login, secure session cookies, labelled contact submission, inbox controls, persisted edits, CSV, reply destinations, guest denial, deletion, and logout. The test record was removed from the database.
 - Added production metadata, a social preview derived from the approved homepage, and SRM affiliation to the structured data. Private pages and demos retain noindex and are excluded from the sitemap. Lint, TypeScript, five database tests, three integration tests, and the production build passed.
+
+## Enquiry email notifications
+
+- Notifications include all submitted client fields, project requirements, UTC submission time, and a production admin link. Reply-To is the submitted client email. Supabase saves the enquiry before the notification attempt.
+- Vercel Production already has a secret Resend key. The Resend Domains dashboard showed no verified domain, so a production sender remains unset. The sandbox sender is restricted to testing.

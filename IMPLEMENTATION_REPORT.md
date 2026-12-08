@@ -80,5 +80,10 @@ Vercel's Hobby plan is limited to personal or noncommercial use. Vercel staff al
 - Verified password login and Secure, HttpOnly, SameSite=Lax cookies on HTTPS. Submitted a labelled enquiry through production Contact, confirmed it in Supabase, and checked the new indicator, search, status filter, client details, reply destinations, persistent status and notes, and CSV. Deleted only the test enquiry and confirmed its removal. Guest access was denied and logout removed access.
 - The SEO update configures canonical links, social cards, personal and professional structured data, robots directives, and the public-page sitemap. Admin and demo routes keep `noindex` and stay out of the sitemap.
 
+## Enquiry email notifications
+
+- The Resend email contains the submission reference and UTC time, client details, project requirements, budget, consent and the live admin link. It uses the submitted client email as Reply-To. A successful database write remains valid if Resend returns an error or times out.
+- Vercel already has a secret `RESEND_API_KEY` and the production `SITE_URL`. The Resend account has no verified sending domain. Production notifications require a verified sender in `CONTACT_FROM`. [Notification setup](README.md#optional-email-notifications)
+
 The development server is available at [Home](http://localhost:3000/), [Contact](http://localhost:3000/contact) and [Admin](http://localhost:3000/admin), bound to `127.0.0.1:3000`.
 

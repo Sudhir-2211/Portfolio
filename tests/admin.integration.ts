@@ -29,8 +29,12 @@ test("valid enquiries save, retry once, and remain saved if notification deliver
   const notifications=await (await request.get("http://127.0.0.1:3003/test/notifications")).json();
   expect(notifications).toHaveLength(2);
   expect(notifications[0]).toMatchObject({to:[ownerEmail],reply_to:enquiry.email});
-  expect(notifications[0].text).toContain(enquiry.phone);
-  expect(notifications[0].text).toContain(enquiry.message);
+  expect(notifications[0].text).toMatch(/Submitted at \(UTC\): \d{4}-\d{2}-\d{2}T[0-9:.]+Z/);
+  for (const detail of [enquiry.name,enquiry.email,enquiry.phone,enquiry.company,enquiry.projectType,enquiry.budget,enquiry.message]) {
+    expect(notifications[0].text).toContain(detail);
+  }
+  expect(notifications[0].text).toContain("Privacy consent: given");
+  expect(notifications[0].text).toContain("https://portfolio.example.test/admin");
 
   expect((await request.get("/api/admin/enquiries")).status()).toBe(401);
   expect((await request.get("/api/admin/enquiries/"+submissionId)).status()).toBe(401);

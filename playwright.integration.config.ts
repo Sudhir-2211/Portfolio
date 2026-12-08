@@ -17,6 +17,7 @@ export default defineConfig({
       env:{
         SUPABASE_URL:"http://127.0.0.1:3003",SUPABASE_PUBLISHABLE_KEY:"fixture-publishable-key",SUPABASE_SECRET_KEY:"fixture-service-key",
         CONTACT_CLIENT_IP_HEADER:"x-fixture-client-ip",RESEND_API_KEY:"fixture-notification-key",CONTACT_FROM:"SK.dev <portfolio@example.test>",
+        SITE_URL:"https://portfolio.example.test",
         NODE_OPTIONS:"--import ./tests/support/intercept-notifications.mjs",
       },
     },

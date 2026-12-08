@@ -24,12 +24,13 @@ export async function POST(request: Request) {
     return respond(400,"The submission reference is invalid. Please reload and try again.");
   }
   const id=typeof incomingId==="string" ? incomingId.toLowerCase() : randomUUID();
+  const submittedAt=new Date().toISOString();
   try {
     const result=await saveEnquiry(id,requesterKey(request),values);
     if (result.status==="limited") return privateJson({message:"Too many enquiries. Please wait a few minutes."},429,{"Retry-After":"600"});
     if (result.status==="conflict") return respond(409,"This reference is already in use. Please reload and try again.");
     if (result.status==="saved") {
-      if (result.created) await notifyEnquiry(id,values);
+      if (result.created) await notifyEnquiry(id,values,submittedAt);
       return privateJson({id,message:"Your enquiry has been saved. I’ll be in touch."},result.created ? 201 : 200);
     }
   } catch {

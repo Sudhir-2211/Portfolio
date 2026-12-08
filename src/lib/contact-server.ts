@@ -1,6 +1,6 @@
 import "server-only";
 
-import {site} from "@/config/site";
+import {site,siteUrl} from "@/config/site";
 import type {Enquiry} from "./enquiry";
 import {enquiryWriter} from "./supabase-server";
 
@@ -29,9 +29,10 @@ export async function saveEnquiry(id: string, key: string, values: Enquiry) {
   return {status:"saved",created:data.created as boolean} as const;
 }
 
-export async function notifyEnquiry(id: string, values: Enquiry) {
+export async function notifyEnquiry(id: string, values: Enquiry, submittedAt: string) {
   if (!process.env.RESEND_API_KEY || !process.env.CONTACT_FROM) return;
   try {
+    const adminLink=siteUrl ? new URL("/admin",siteUrl).href : undefined;
     const response=await fetch("https://api.resend.com/emails",{
       method:"POST",
       headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,"Content-Type":"application/json","Idempotency-Key":`portfolio-enquiry/${id}`},
@@ -39,9 +40,12 @@ export async function notifyEnquiry(id: string, values: Enquiry) {
         from:process.env.CONTACT_FROM,to:[site.email],reply_to:values.email,
         subject:`New portfolio enquiry — ${values.projectType}`,
         text:[
-          `Enquiry ID: ${id}`, `Name: ${values.name}`, `Email: ${values.email}`, `Phone: ${values.phone}`,
+          `Enquiry ID: ${id}`, `Submitted at (UTC): ${submittedAt}`,
+          `Name: ${values.name}`, `Email: ${values.email}`, `Phone: ${values.phone}`,
           `Company: ${values.company || "—"}`, `Project type: ${values.projectType}`,
-          `Budget: ${values.budget || "—"}`, "Privacy consent: given", "", values.message,
+          `Budget: ${values.budget || "—"}`, "Privacy consent: given", "",
+          "Project requirements:", values.message,
+          ...(adminLink ? ["", `Open the admin dashboard: ${adminLink}`] : []),
         ].join("\n"),
       }),
       signal:AbortSignal.timeout(6_000),
