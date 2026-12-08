@@ -1,5 +1,4 @@
 import Image from "next/image";
-import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
@@ -8,8 +7,13 @@ import { Kinetic } from "@/components/reveal";
 import { site, siteUrl, publicUrl } from "@/config/site";
 import { featuredProjects } from "@/data/projects";
 import { ClientOffer } from "@/components/client-offer";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = siteUrl ? { alternates: { canonical: new URL("/", siteUrl) } } : {};
+export const metadata = pageMetadata(
+  `${site.name} — ${site.role}`,
+  "Explore web development projects and interactive demos by Sudhir Kumar J, a freelance full-stack developer and CSE (AI & ML) student at SRM IST.",
+  "/",
+);
 const heroWords = ["DESIGN.","DEVELOP.","DELIVER."];
 
 const steps = [
@@ -46,8 +50,20 @@ function OrbitalProfile() {
 
 export default function HomePage() {
   const socials = site.socials.map(({url}) => publicUrl(url)).filter(Boolean);
-  const person = { "@context":"https://schema.org", "@type":"Person", name:site.name, jobTitle:site.role, homeLocation:{"@type":"Place",name:site.location},url:siteUrl,sameAs:socials.length ? socials : undefined };
-  const service = { "@context":"https://schema.org", "@type":"Service", name:"Freelance web development", serviceType:site.services.map(([name])=>name),provider:{"@type":"Person",name:site.name,url:siteUrl} };
+  const personId = siteUrl ? new URL("/#sudhir-kumar-j", siteUrl).href : undefined;
+  const person = {
+    "@context": "https://schema.org", "@type": "Person", "@id": personId,
+    name: site.name, jobTitle: site.role, url: siteUrl,
+    affiliation: { "@type": "CollegeOrUniversity", name: site.university },
+    homeLocation: { "@type": "Place", name: site.location },
+    knowsAbout: ["Web development", "Artificial intelligence", "Machine learning"],
+    sameAs: socials.length ? socials : undefined,
+  };
+  const service = {
+    "@context": "https://schema.org", "@type": "Service", name: "Freelance web development",
+    serviceType: site.services.map(([name]) => name),
+    provider: personId ? { "@id": personId } : { "@type": "Person", name: site.name },
+  };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([person,service]).replace(/</g,"\\u003c")}} />
     <section className="studio-hero">

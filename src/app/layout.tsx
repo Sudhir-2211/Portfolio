@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
   title: { default: `${site.brand} — ${site.name}, ${site.role}`, template: `%s | ${site.brand}` },
   description: site.summary,
-  openGraph: { title: `${site.name} — ${site.role}`, description: site.summary, type: "website", siteName: site.brand },
+  robots: siteUrl ? undefined : { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

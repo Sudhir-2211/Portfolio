@@ -68,5 +68,17 @@ npm run dev -- --hostname 127.0.0.1 --port 3000
 - Submitted and removed a clearly labelled test enquiry using the actual Contact and Admin pages. Verified storage directly through Supabase, the new-enquiry indicator, search, filters, contact details, reply destinations, persisted status and notes after reload, CSV export, guest access rejection and logout. The reply destinations used synthetic contact details. Reviewed the live inbox on desktop and mobile.
 - The source is tracked on GitHub `main` and the website is running locally. Supabase has access to the repository at the GitHub organization level. The project's automated integration has no repository selected. Resend remains optional. [GitHub repository](https://github.com/Sudhir-2211/Portfolio)
 
+## Vercel Hobby eligibility
+
+Vercel's Hobby plan is limited to personal or noncommercial use. Vercel staff also identified a self-employed services showcase as commercial when it promotes paid work. The current portfolio solicits projects through its services and quote copy, first-year domain and hosting offer, project enquiry form and project-prefilled WhatsApp link. [Vercel Hobby terms](https://vercel.com/legal/terms#4-hobby-plan) · [Vercel staff clarification](https://community.vercel.com/t/fair-use-of-the-hobby-plan/2725)
+
+## Existing Vercel deployment
+
+- The owner deployed the existing portfolio. The linked project uses Next.js at the repository root and deploys the GitHub `main` branch. [Vercel project](https://vercel.com/sudhir-kumar1/portfolio) · [Live portfolio](https://portfolio-gray-seven-21.vercel.app/) · [Live admin](https://portfolio-gray-seven-21.vercel.app/admin)
+- Production uses the existing Supabase URL, publishable key, and server secret. Added `SITE_URL` for the production alias. Administrator access is enforced by Supabase Auth and the existing membership policy. Email notifications remain optional without a configured sender.
+- All 24 public browser checks passed on Vercel, including the case studies, 30 sample routes, responsive layouts, menu and scroll interactions, contact links and offer. Lint, TypeScript, the optimized build, five database tests and three isolated integration tests passed.
+- Verified password login and Secure, HttpOnly, SameSite=Lax cookies on HTTPS. Submitted a labelled enquiry through production Contact, confirmed it in Supabase, and checked the new indicator, search, status filter, client details, reply destinations, persistent status and notes, and CSV. Deleted only the test enquiry and confirmed its removal. Guest access was denied and logout removed access.
+- The SEO update configures canonical links, social cards, personal and professional structured data, robots directives, and the public-page sitemap. Admin and demo routes keep `noindex` and stay out of the sitemap.
+
 The development server is available at [Home](http://localhost:3000/), [Contact](http://localhost:3000/contact) and [Admin](http://localhost:3000/admin), bound to `127.0.0.1:3000`.
 

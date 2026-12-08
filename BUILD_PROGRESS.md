@@ -61,3 +61,11 @@
 - Submitted a labelled enquiry from Contact using the configured localhost server. Confirmed live storage, the new badge, search, filters, contact details, reply destinations, durable status and notes, CSV export, deletion and logout. Confirmed unauthenticated requests were denied. The test used a single-use Supabase session and the test enquiry was removed.
 - Reviewed the live inbox at 390 and 1440 px. Lint, TypeScript, the production build, 24 public browser checks, five database checks and three integration checks passed.
 - The owner chooses their password locally using the masked prompt documented in `README.md`. The live auth test left the owner's password untouched. The Supabase project accepted direct migration setup and has no repository selected for automated deployment.
+
+## Vercel Hobby checkpoint
+
+- Reviewed Vercel's Hobby terms and compared them with the current website. The student profile, case studies and fictional samples serve the portfolio purpose. The introductory hosting offer, services and quote copy, project enquiry form and project-prefilled WhatsApp link solicit freelance work.
+- The owner manually deployed the existing repository and requested post-deployment configuration. The existing Vercel project is `sudhir-kumar1/portfolio`. Linked the workspace to it and confirmed the GitHub repository, `main` production branch, Next.js preset, and `https://portfolio-gray-seven-21.vercel.app` alias.
+- Confirmed that the existing production Supabase variables work and added production-only `SITE_URL`. Administrator membership remains in Supabase. Resend requires no changes for enquiries to be stored.
+- All 24 public browser checks passed on the deployed website. Verified production password login, secure session cookies, labelled contact submission, inbox controls, persisted edits, CSV, reply destinations, guest denial, deletion, and logout. The test record was removed from the database.
+- Added production metadata, a social preview derived from the approved homepage, and SRM affiliation to the structured data. Private pages and demos retain noindex and are excluded from the sitemap. Lint, TypeScript, five database tests, three integration tests, and the production build passed.

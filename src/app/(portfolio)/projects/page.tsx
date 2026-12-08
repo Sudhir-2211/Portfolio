@@ -4,7 +4,7 @@ import { ContactCallout, SectionLabel } from "@/components/shared";
 import { pageMetadata } from "@/lib/metadata";
 
 const description = "Browse completed web development work and interactive website concepts by Sudhir Kumar J.";
-export const metadata = pageMetadata("Projects", description, "/projects", projects[0]?.images[0]?.src);
+export const metadata = pageMetadata("Web Development Projects", description, "/projects");
 
 export default function ProjectsPage() {
   return <>

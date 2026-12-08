@@ -4,6 +4,7 @@ export const site = {
   initials: "SK",
   role: "Freelance Full-Stack Web Developer",
   location: "Chennai, India",
+  university: "SRM Institute of Science and Technology",
   headline: "Design. Develop. Deliver.",
   summary: "I design and develop modern, responsive websites and full-stack applications that help businesses establish a professional online presence.",
   about: [
@@ -40,4 +41,8 @@ export function publicUrl(value?: string | null) {
   }
 }
 
-export const siteUrl = publicUrl(process.env.SITE_URL);
+const configuredSiteUrl = publicUrl(process.env.SITE_URL);
+export const siteUrl =
+  configuredSiteUrl && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production")
+    ? new URL(configuredSiteUrl).origin
+    : undefined;
