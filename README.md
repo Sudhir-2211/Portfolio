@@ -32,6 +32,14 @@ Open [Home](http://localhost:3000/) or [Projects](http://localhost:3000/projects
 
 ## Enquiries and private admin setup
 
+On the configured Windows checkout, set your administrator password from an interactive terminal in the project folder. The command prompts twice without displaying the password. Then sign in at [Admin](http://localhost:3000/admin).
+
+```powershell
+node --env-file=.env.local scripts/set-admin-password.mjs
+```
+
+For a fresh Supabase project, complete the initial setup below first.
+
 1. Open your Supabase project and run [the enquiry migration](supabase/migrations/20261208000100_portfolio_enquiries.sql) in the SQL Editor. Keep the Data API enabled for the public schema. The migration grants public visitors no table permissions.
 2. In Supabase Authentication, enable the Email provider and disable new user signups and anonymous sign-ins. In **Authentication → Users → Add user → Create new user**, create `sudhirkumarjpml@gmail.com` with a password you control. Confirm the account after verifying that you own that mailbox.
 3. Run the following in the SQL Editor to authorize that confirmed Supabase user. The final query should return the administrator’s UID. Removing the matching row from `public.enquiry_administrators` revokes dashboard data access.

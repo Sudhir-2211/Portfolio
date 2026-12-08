@@ -57,3 +57,7 @@
 - Initialized the workspace on `main` and set `origin` to `https://github.com/Sudhir-2211/Portfolio.git`. Added Git exclusions for local secrets, Supabase link state and generated output.
 - Identified the live Personal Portfolio project, applied the enquiry migration with row-level security and disabled public and anonymous signups. Copied the existing keys directly to ignored `.env.local` and restarted the loopback preview.
 - Confirmed the live readiness RPC and a denied unauthenticated dashboard request. Resend remains optional.
+- Confirmed the owner's Supabase Auth account and added it to the enquiry allowlist. Verified that migration `20261208000100` is recorded and enquiry RLS is enabled.
+- Submitted a labelled enquiry from Contact using the configured localhost server. Confirmed live storage, the new badge, search, filters, contact details, reply destinations, durable status and notes, CSV export, deletion and logout. Confirmed unauthenticated requests were denied. The test used a single-use Supabase session and the test enquiry was removed.
+- Reviewed the live inbox at 390 and 1440 px. Lint, TypeScript, the production build, 24 public browser checks, five database checks and three integration checks passed.
+- The owner chooses their password locally using the masked prompt documented in `README.md`. The live auth test left the owner's password untouched. The Supabase project accepted direct migration setup and has no repository selected for automated deployment.

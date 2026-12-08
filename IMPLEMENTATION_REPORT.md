@@ -61,7 +61,12 @@ npm run dev -- --hostname 127.0.0.1 --port 3000
 - Passed ESLint, TypeScript and the production build. All 24 public Playwright tests, 5 migration tests and 3 configured integration tests passed. The configured runs used embedded PostgreSQL for the real migration and RLS rules, with loopback substitutes for Supabase Auth/HTTP and Resend. Failure of the notification provider was simulated and storage was confirmed. The test-only service key was absent from browser bundles.
 - Reviewed the offer, contact form, admin sign-in and configured inbox at 390, 820 and 1440 px. The screenshots in `artifacts/` use fictional test enquiries.
 
-Live Supabase and Resend credentials were unavailable in this workspace. The local preview therefore shows the enquiry availability notice and keeps admin sign-in unavailable until setup. Follow [the setup instructions](README.md#enquiries-and-private-admin-setup) to run the migration, authorize the administrator and configure optional notifications.
+## Live Supabase and GitHub handover
+
+- The project is connected to the live Personal Portfolio Supabase database. Migration `20261208000100` is recorded, row-level security is active, and public and anonymous signups are disabled. Local credentials are stored in the ignored `.env.local`.
+- The confirmed owner account is on the enquiry allowlist. A single-use Supabase session authenticated the live check. The email and password flow passed the automated integration test. Initial password selection remains with the owner. Run the masked terminal command documented in [private admin setup](README.md#enquiries-and-private-admin-setup).
+- Submitted and removed a clearly labelled test enquiry using the actual Contact and Admin pages. Verified storage directly through Supabase, the new-enquiry indicator, search, filters, contact details, reply destinations, persisted status and notes after reload, CSV export, guest access rejection and logout. The reply destinations used synthetic contact details. Reviewed the live inbox on desktop and mobile.
+- The source is tracked on GitHub `main` and the website is running locally. Supabase has access to the repository at the GitHub organization level. The project's automated integration has no repository selected. Resend remains optional. [GitHub repository](https://github.com/Sudhir-2211/Portfolio)
 
 The development server is available at [Home](http://localhost:3000/), [Contact](http://localhost:3000/contact) and [Admin](http://localhost:3000/admin), bound to `127.0.0.1:3000`.
 
