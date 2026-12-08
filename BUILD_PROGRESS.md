@@ -74,3 +74,10 @@
 
 - Notifications include all submitted client fields, project requirements, UTC submission time, and a production admin link. Reply-To is the submitted client email. Supabase saves the enquiry before the notification attempt.
 - Vercel Production already has a secret Resend key. The Resend Domains dashboard showed no verified domain, so a production sender remains unset. The sandbox sender is restricted to testing.
+
+## Custom domain cutover
+
+- Added `sudhirkumar.me` and `www.sudhirkumar.me` to the existing Vercel `portfolio` project. The www name has a permanent 308 redirect to the apex.
+- Published Vercel’s exact hosting records in Namecheap BasicDNS. Replaced the old GitHub Pages targets with the owner's approval. The site apex uses `216.198.79.1` and `64.29.17.1`, and www uses `ac78b2b7b23b23dc.vercel-dns-017.com.`. The three hosting records retain their 30-minute TTL.
+- Registered `notify.sudhirkumar.me` in Resend and published its DKIM, SPF CNAMEs, and subdomain-only DMARC. Namecheap root forwarding remains selected. Added the Google DNS TXT and verified the Search Console Domain property.
+- Updated email notifications to use Indian Standard Time. Added Chennai, Korattur and Ambattur to the professional service metadata without changing the visible portfolio. Lint, TypeScript, database and integration tests, and the production build passed.

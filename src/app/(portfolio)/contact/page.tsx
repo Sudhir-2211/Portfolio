@@ -8,7 +8,11 @@ import { contactAvailable } from "@/lib/contact-server";
 import { pageMetadata } from "@/lib/metadata";
 import { Kinetic } from "@/components/reveal";
 
-export const metadata = pageMetadata("Contact", "Discuss a website or full-stack development project with Sudhir Kumar J.", "/contact");
+export const metadata = pageMetadata(
+  "Contact a Freelance Web Developer in Chennai",
+  "Discuss a business website or full-stack project with Sudhir Kumar J, serving Chennai, including Korattur and Ambattur.",
+  "/contact",
+);
 export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {

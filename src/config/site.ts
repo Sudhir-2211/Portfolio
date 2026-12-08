@@ -4,6 +4,7 @@ export const site = {
   initials: "SK",
   role: "Freelance Full-Stack Web Developer",
   location: "Chennai, India",
+  serviceAreas: ["Chennai", "Korattur", "Ambattur"],
   university: "SRM Institute of Science and Technology",
   headline: "Design. Develop. Deliver.",
   summary: "I design and develop modern, responsive websites and full-stack applications that help businesses establish a professional online presence.",

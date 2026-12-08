@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(
   `${site.name} — ${site.role}`,
-  "Explore web development projects and interactive demos by Sudhir Kumar J, a freelance full-stack developer and CSE (AI & ML) student at SRM IST.",
+  "Explore business websites, full-stack projects, and demos by Sudhir Kumar J, a freelance web developer in Chennai and CSE (AI & ML) student at SRM IST.",
   "/",
 );
 const heroWords = ["DESIGN.","DEVELOP.","DELIVER."];
@@ -62,6 +62,7 @@ export default function HomePage() {
   const service = {
     "@context": "https://schema.org", "@type": "Service", name: "Freelance web development",
     serviceType: site.services.map(([name]) => name),
+    areaServed: site.serviceAreas.map(name => ({ "@type": "Place", name })),
     provider: personId ? { "@id": personId } : { "@type": "Person", name: site.name },
   };
   return <>

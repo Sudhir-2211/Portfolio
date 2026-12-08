@@ -85,5 +85,22 @@ Vercel's Hobby plan is limited to personal or noncommercial use. Vercel staff al
 - The Resend email contains the submission reference and UTC time, client details, project requirements, budget, consent and the live admin link. It uses the submitted client email as Reply-To. A successful database write remains valid if Resend returns an error or times out.
 - Vercel already has a secret `RESEND_API_KEY` and the production `SITE_URL`. The Resend account has no verified sending domain. Production notifications require a verified sender in `CONTACT_FROM`. [Notification setup](README.md#optional-email-notifications)
 
+## Custom domain and search setup
+
+| Purpose | Record | Host | Value | TTL |
+| --- | --- | --- | --- | --- |
+| Apex | A | @ | `216.198.79.1` | 30 minutes |
+| Apex | A | @ | `64.29.17.1` | 30 minutes |
+| WWW | CNAME | www | `ac78b2b7b23b23dc.vercel-dns-017.com.` | 30 minutes |
+| Resend DKIM | TXT | resend._domainkey.notify | Resend-provided public key | Automatic |
+| Resend SPF | CNAME | rsend.notify | `rsend-apne1.forge.rmta.net.` | Automatic |
+| Resend SPF | CNAME | send.notify | `send.forge.rmta.net.` | Automatic |
+| DMARC | TXT | _dmarc.notify | `v=DMARC1; p=none;` | Automatic |
+| Search Console | TXT | @ | Google-provided verification value | Automatic |
+
+- Namecheap BasicDNS serves the website, Resend and Search Console records. The original Namecheap email forwarding settings were preserved.
+- Vercel is configured for the apex and a permanent www redirect. Search Console confirmed Domain property ownership. [Vercel project](https://vercel.com/sudhir-kumar1/portfolio) · [Search Console property](https://search.google.com/search-console?resource_id=sc-domain%3Asudhirkumar.me)
+- Notifications now render the submission date and time in IST. Professional metadata identifies Chennai, Korattur and Ambattur as service areas. Admin and demo pages retain indexing exclusions.
+
 The development server is available at [Home](http://localhost:3000/), [Contact](http://localhost:3000/contact) and [Admin](http://localhost:3000/admin), bound to `127.0.0.1:3000`.
 

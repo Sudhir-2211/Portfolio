@@ -4,6 +4,10 @@ import {site,siteUrl} from "@/config/site";
 import type {Enquiry} from "./enquiry";
 import {enquiryWriter} from "./supabase-server";
 
+const indianSubmissionTime=new Intl.DateTimeFormat("en-IN",{
+  timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"medium",hourCycle:"h23",
+});
+
 export async function contactAvailable() {
   const client=enquiryWriter();
   if (!client) return false;
@@ -40,7 +44,7 @@ export async function notifyEnquiry(id: string, values: Enquiry, submittedAt: st
         from:process.env.CONTACT_FROM,to:[site.email],reply_to:values.email,
         subject:`New portfolio enquiry — ${values.projectType}`,
         text:[
-          `Enquiry ID: ${id}`, `Submitted at (UTC): ${submittedAt}`,
+          `Enquiry ID: ${id}`, `Submitted at (IST): ${indianSubmissionTime.format(new Date(submittedAt))}`,
           `Name: ${values.name}`, `Email: ${values.email}`, `Phone: ${values.phone}`,
           `Company: ${values.company || "—"}`, `Project type: ${values.projectType}`,
           `Budget: ${values.budget || "—"}`, "Privacy consent: given", "",

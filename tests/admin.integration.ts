@@ -29,7 +29,7 @@ test("valid enquiries save, retry once, and remain saved if notification deliver
   const notifications=await (await request.get("http://127.0.0.1:3003/test/notifications")).json();
   expect(notifications).toHaveLength(2);
   expect(notifications[0]).toMatchObject({to:[ownerEmail],reply_to:enquiry.email});
-  expect(notifications[0].text).toMatch(/Submitted at \(UTC\): \d{4}-\d{2}-\d{2}T[0-9:.]+Z/);
+  expect(notifications[0].text).toMatch(/Submitted at \(IST\): \d{1,2} \w{3} \d{4}, \d{2}:\d{2}:\d{2}/);
   for (const detail of [enquiry.name,enquiry.email,enquiry.phone,enquiry.company,enquiry.projectType,enquiry.budget,enquiry.message]) {
     expect(notifications[0].text).toContain(detail);
   }
