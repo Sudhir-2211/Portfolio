@@ -1,0 +1,24 @@
+import { Globe2 } from "lucide-react";
+import { ContactForm } from "@/components/contact-form";
+import { SectionLabel } from "@/components/shared";
+import { site } from "@/config/site";
+import { ContactLinks } from "@/components/contact-links";
+import { ClientOffer } from "@/components/client-offer";
+import { contactAvailable } from "@/lib/contact-server";
+import { pageMetadata } from "@/lib/metadata";
+import { Kinetic } from "@/components/reveal";
+
+export const metadata = pageMetadata("Contact", "Discuss a website or full-stack development project with Sudhir Kumar J.", "/contact");
+export const dynamic = "force-dynamic";
+
+export default async function ContactPage() {
+  const available=await contactAvailable();
+  return <section className="subhero contact-page"><div className="wrap contact-grid">
+    <div><SectionLabel>Contact</SectionLabel><h1><Kinetic>Let’s build something.</Kinetic></h1><p>Share what you’re looking for, where you are in the process, and when you’d like to get started.</p><p className="contact-location"><Globe2 size={18} aria-hidden="true" /> {site.location}<br />Available for remote work</p>
+      <ContactLinks />
+      <ClientOffer placement="contact" />
+    </div>
+    <ContactForm available={available} />
+  </div></section>;
+}
+

@@ -1,0 +1,10 @@
+# Local project ID. The GitHub integration selects the hosted project separately.
+project_id = "sk-dev-portfolio"
+
+[auth]
+site_url = "http://localhost:3000"
+enable_signup = false
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enable_signup = false

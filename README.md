@@ -1,0 +1,104 @@
+# SK.dev — Sudhir Kumar J
+
+## Local preview
+
+Run these commands from the project folder with Node.js 22 or newer and npm.
+
+```powershell
+npm ci
+npm run dev -- --hostname 127.0.0.1 --port 3000
+```
+
+Open [Home](http://localhost:3000/) or [Projects](http://localhost:3000/projects). Press Ctrl+C in the terminal that started the server to stop it. The development server binds to loopback.
+
+## Routes
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Profile, selected work, services, about, technology, process, FAQ and contact |
+| `/projects` | Filterable completed work and website samples |
+| `/projects/[slug]` | Case studies, desktop and mobile captures, and relevant links |
+| `/samples/[slug]` | Three independent fictional demonstration sites |
+| `/contact` | Project enquiry form |
+| `/api/contact` | Server-side validation, Supabase storage and optional email notifications |
+| `/admin` | Membership-restricted enquiry dashboard |
+
+## Portfolio content
+
+- Update identity, services, availability and verified contact or social links in `src/config/site.ts`. Empty settings stay out of the interface.
+- Put the owner’s portrait in `public/images/profile/` and set `site.portrait` to its public path, alt text, and original width and height. The SK monogram is used by default.
+- Add completed work or screenshot-only samples to the registry in `src/data/projects.ts`. Supply a unique slug, accurate status and claims, and local screenshots with alt text and intrinsic dimensions. Add `liveUrl` or `sourceUrl` only for verified public links. Use `featured: true` to include the project in the home selection. A new interactive local sample also needs a demo component and a slug mapping in `src/data/samples.ts`.
+
+
+## Enquiries and private admin setup
+
+1. Open your Supabase project and run [the enquiry migration](supabase/migrations/20261208000100_portfolio_enquiries.sql) in the SQL Editor. Keep the Data API enabled for the public schema. The migration grants public visitors no table permissions.
+2. In Supabase Authentication, enable the Email provider and disable new user signups and anonymous sign-ins. In **Authentication → Users → Add user → Create new user**, create `sudhirkumarjpml@gmail.com` with a password you control. Confirm the account after verifying that you own that mailbox.
+3. Run the following in the SQL Editor to authorize that confirmed Supabase user. The final query should return the administrator’s UID. Removing the matching row from `public.enquiry_administrators` revokes dashboard data access.
+
+   ```sql
+   insert into public.enquiry_administrators (user_id)
+   select id from auth.users
+   where lower(email) = 'sudhirkumarjpml@gmail.com'
+     and email_confirmed_at is not null
+   on conflict do nothing;
+
+   select a.user_id
+   from public.enquiry_administrators a
+   join auth.users u on u.id = a.user_id
+   where lower(u.email) = 'sudhirkumarjpml@gmail.com';
+   ```
+
+4. Copy `.env.example` to `.env.local` with `Copy-Item .env.example .env.local`. Enter the project URL, publishable key and secret key from Supabase. Keep the secret key server-side and keep `.env.local` out of version control. Legacy projects can use `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` in place of the corresponding newer keys. [Supabase API keys](https://supabase.com/docs/guides/getting-started/api-keys)
+5. Restart the server. Check [Contact](http://localhost:3000/contact), then sign in at [Admin](http://localhost:3000/admin) with the account from step 2. Submit a sample enquiry and confirm it appears in the private inbox.
+
+| Setting | Purpose |
+| --- | --- |
+| `SUPABASE_URL` | Supabase project URL from the project’s Connect panel. |
+| `SUPABASE_PUBLISHABLE_KEY` | Supabase user authentication and RLS-scoped admin queries. |
+| `SUPABASE_SECRET_KEY` | Server-only key for the validated enquiry submission endpoint. |
+| `CONTACT_CLIENT_IP_HEADER` | Optional header that a trusted reverse proxy overwrites with one verified client IP. Leave blank for localhost or a server directly exposed without such a proxy. |
+| `RESEND_API_KEY` | Optional Resend sending key. |
+| `CONTACT_FROM` | Optional verified Resend sender address, such as `SK.dev <portfolio@your-verified-domain.example>`. |
+| `SITE_URL` | Public origin if configured later. Leave blank for this local review. |
+
+The database limits accepted submissions to five per ten-minute bucket for each trusted client IP. Without a trusted IP header, it applies the same limit to a shared bucket. Public submissions require validation and consent, and volume is limited independently of email delivery. Demo site forms continue to keep data local.
+
+### Optional email notifications
+
+Add a domain or subdomain you own in Resend, publish the DNS records listed in its dashboard, and wait for verification. Create a sending API key for that domain and enter it as `RESEND_API_KEY` with a matching `CONTACT_FROM` address. Gmail is the receiving address, while the client’s submitted email is the Reply-To address. An enquiry is saved before notification is attempted. A provider error leaves it available in the admin inbox. [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)
+
+
+## Checks
+
+```powershell
+npm run lint
+npm run typecheck
+npm run build
+npm run test:db
+npm test
+npm run test:integration
+```
+
+Playwright uses installed Google Chrome. By default it reuses an existing local server on port 3000 or starts one for the tests. Set `PLAYWRIGHT_BASE_URL` to test an already-running preview. The normal contact smoke test assumes unconfigured Supabase. The database suite applies the actual migration to embedded PostgreSQL. The separate integration suite uses the built app and isolated loopback substitutes for Supabase HTTP and Resend, with real SQL and RLS checks against embedded PostgreSQL. It needs no live credentials and sends no email. Production builds use webpack to avoid the Windows loopback worker issue observed with Turbopack. Development uses Turbopack.
+
+## Visual references and assets
+
+The redesign draws its motion and editorial pacing from [Playmaker Studio](https://www.playmaker.studio/) and its palette from the [Pinterest walkthrough](https://pin.it/1idV0JmdK). The gallery uses public captures of [Raaji Ladies Fashion](https://raajifashion.studio/) and the three local demo sites. Demo photographs are used under the [Unsplash license](https://unsplash.com/license). [Dental](https://images.unsplash.com/photo-1606811971618-4486d14f3f99) · [School](https://images.unsplash.com/photo-1509062522246-3755977927d7) · [House](https://images.unsplash.com/photo-1600596542815-ffad4c1539a9) · [Townhouse](https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde) · [Apartment](https://images.unsplash.com/photo-1600607687939-ce8a6c25118c).
+
+Barlow Condensed, Manrope, IBM Plex Mono and Instrument Serif are self-hosted from Fontsource under their bundled licenses.
+
+## Motion
+
+GSAP and ScrollTrigger handle the portfolio animation. Lenis runs on desktop with a fine pointer when motion is allowed. Desktop featured work uses native sticky positioning and scroll-synchronized horizontal movement. Touch and reduced-motion layouts use ordinary document scrolling. The intro runs on the first direct Home visit in a browser session and tracks the home layout, font and optional portrait initialization.
+
+
+
+### Sample imagery additions
+
+All imagery represents fictional sample settings. Source photographs are used under the Unsplash license.
+
+- Daylight Dental. [Treatment suite](https://images.unsplash.com/photo-1629909613654-28e377c37b09) · [Consultation](https://images.unsplash.com/photo-1606811841689-23dfddce3e95).
+- Fieldnote Academy. [Campus](https://images.unsplash.com/photo-1562774053-701939374585) · [Classroom](https://images.unsplash.com/photo-1580582932707-520aed937b7b) · [Library](https://images.unsplash.com/photo-1507842217343-583bb7270b66) · [Science lab](https://images.unsplash.com/photo-1532094349884-543bc11b234d) · [Sport](https://images.unsplash.com/photo-1546519638-68e109498ffc).
+- Stillwell Properties. [Dining room](https://images.unsplash.com/photo-1600607687920-4e2a09cf159d) · [Living space](https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea) · [Bedroom](https://images.unsplash.com/photo-1600607687644-c7171b42498f).
+
