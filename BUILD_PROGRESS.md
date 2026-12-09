@@ -81,3 +81,12 @@
 - Published Vercel’s exact hosting records in Namecheap BasicDNS. Replaced the old GitHub Pages targets with the owner's approval. The site apex uses `216.198.79.1` and `64.29.17.1`, and www uses `ac78b2b7b23b23dc.vercel-dns-017.com.`. The three hosting records retain their 30-minute TTL.
 - Registered `notify.sudhirkumar.me` in Resend and published its DKIM, SPF CNAMEs, and subdomain-only DMARC. Namecheap root forwarding remains selected. Added the Google DNS TXT and verified the Search Console Domain property.
 - Updated email notifications to use Indian Standard Time. Added Chennai, Korattur and Ambattur to the professional service metadata without changing the visible portfolio. Lint, TypeScript, database and integration tests, and the production build passed.
+
+## Local SEO and 30-day blog
+
+- Added the Blog link to the fullscreen menu and built the responsive editorial listing, article pages and private blog workspace. The homepage keeps its approved sections and projects. Article pages link to relevant case studies, clearly identify demonstrations and offer contact and WhatsApp actions.
+- Wrote 30 individual guides and generated the [editorial calendar](BLOG_CONTENT_CALENDAR.md). The campaign includes dedicated guides for Anna Nagar, Korattur, Ambattur, Mogappair, Padi and Villivakkam, plus hiring, budgeting and industry guides.
+- Applied Supabase migration `20261209000100` to Personal Portfolio with explicit owner authorization. Verified its migration record, RLS, anonymous write denial and the campaign's empty state.
+- Passed ESLint, TypeScript, the production build, 24 public browser tests, nine database tests and six integration tests. The isolated suite exercised the actual 30-article seed and confirmed that the article route and sitemap changed together at the scheduled time.
+- The blog and sitemap use the same database publication rule. The first slot is 09:00 IST on the next calendar day after the first verified production app release, continuing for 30 days. The production calendar is pending activation.
+- The live homepage is indexed on its canonical domain. Search Console reports verified ownership and a successful sitemap submission. The current Vercel deployment predates the blog. The linked team is on Hobby and a push to `main` triggers deployment, so release is pending a permitted hosting arrangement within the budget. [Vercel Hobby terms](https://vercel.com/legal/terms#4-hobby-plan)

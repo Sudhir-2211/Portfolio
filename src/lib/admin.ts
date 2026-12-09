@@ -30,12 +30,12 @@ export function clearLoginAttempts(request: Request) {
   loginAttempts.delete(requesterKey(request));
 }
 
-export async function requireAdmin(request: Request) {
+export async function requireAdmin(request?: Request) {
   const session=await adminSession(request);
   if (!session) return {response:privateJson({message:"Admin sign-in is unavailable until Supabase is configured."},503)};
-  if (!session.hadSession) return {response:privateJson({message:"Sign in to view enquiries."},401)};
+  if (!session.hadSession) return {response:privateJson({message:"Sign in to access the private workspace."},401)};
   const {data:{user},error}=await session.client.auth.getUser();
-  if (error || !user) return {response:privateJson({message:"Sign in to view enquiries."},401)};
+  if (error || !user) return {response:privateJson({message:"Sign in to access the private workspace."},401)};
   if (!user.email_confirmed_at || user.email?.toLowerCase()!==site.email) {
     session.clear();
     return {response:privateJson({message:"This account does not have administrator access."},403)};

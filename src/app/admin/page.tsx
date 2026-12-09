@@ -14,7 +14,8 @@ export default function AdminPage() {
   return <main className="admin-page">
     <header className="admin-header"><div className="admin-wrap">
       <Link href="/" className="admin-brand">SK<span>.</span>dev</Link>
-      <Link href="/" className="admin-back"><ArrowLeft size={17} aria-hidden="true"/> Portfolio</Link>
+      <div className="admin-actions"><Link href="/admin/blog" className="admin-back">Blog management</Link>
+        <Link href="/" className="admin-back"><ArrowLeft size={17} aria-hidden="true"/> Portfolio</Link></div>
     </div></header>
     <AdminDashboard/>
   </main>;

@@ -4,7 +4,7 @@ const baseURL="http://127.0.0.1:3002";
 
 export default defineConfig({
   testDir:"./tests",
-  testMatch:"**/admin.integration.ts",
+  testMatch:"**/*.integration.ts",
   outputDir:"artifacts/test-integration",
   timeout:60_000,
   workers:1,
@@ -18,6 +18,7 @@ export default defineConfig({
         SUPABASE_URL:"http://127.0.0.1:3003",SUPABASE_PUBLISHABLE_KEY:"fixture-publishable-key",SUPABASE_SECRET_KEY:"fixture-service-key",
         CONTACT_CLIENT_IP_HEADER:"x-fixture-client-ip",RESEND_API_KEY:"fixture-notification-key",CONTACT_FROM:"SK.dev <portfolio@example.test>",
         SITE_URL:"https://portfolio.example.test",
+        GA4_MEASUREMENT_ID:"G-FIXTUREABC",
         NODE_OPTIONS:"--import ./tests/support/intercept-notifications.mjs",
       },
     },

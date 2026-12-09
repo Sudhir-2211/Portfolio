@@ -8,7 +8,7 @@ const portfolioImage = {
   alt: "SK.dev portfolio with Sudhir Kumar J and the Design, Develop, Deliver headline",
 };
 
-export function pageMetadata(title: string, description: string, path: string, image?: {src: string; width: number; height: number; alt: string}): Metadata {
+export function pageMetadata(title: string, description: string, path: string, image?: {src: string; width?: number; height?: number; alt: string}): Metadata {
   const url = siteUrl ? new URL(path, siteUrl) : undefined;
   const previewImage = image ? { url: image.src, width: image.width, height: image.height, alt: image.alt } : portfolioImage;
   return {

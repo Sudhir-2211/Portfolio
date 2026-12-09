@@ -13,6 +13,7 @@ const links = [
   { label: "Projects", href: "/projects" },
   { label: "Services", href: "/#services" },
   { label: "About", href: "/#about" },
+  { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -69,13 +70,13 @@ export function Header() {
 
   const active = (href:string) => href.includes("#")
     ? path === "/" && href === `/${hash}`
-    : href === "/" ? path === "/" && !hash : path === href || (href === "/projects" && path.startsWith("/projects/"));
+    : href === "/" ? path === "/" && !hash : path === href || path.startsWith(`${href}/`);
 
   return <header className="site-header studio-nav">
     <div className="nav-shell">
       <Brand />
       <p className="nav-role">Independent creative developer<span>{site.location}</span></p>
-      <div className="nav-controls"><Link href="/contact" className="nav-contact">Let’s talk <ArrowUpRight size={15} aria-hidden="true" /></Link>
+      <div className="nav-controls"><Link href="/contact" className="nav-contact" data-analytics-event="contact_cta_click">Let’s talk <ArrowUpRight size={15} aria-hidden="true" /></Link>
         <button ref={button} className="menu-toggle" type="button" onClick={show} aria-label="Open menu" aria-expanded={open} aria-controls="site-navigation"><span>Menu</span><span className="menu-glyph" aria-hidden="true"><i /><i /></span></button>
       </div>
     </div>

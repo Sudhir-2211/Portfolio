@@ -10,8 +10,8 @@ import { ClientOffer } from "@/components/client-offer";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata(
-  `${site.name} — ${site.role}`,
-  "Explore business websites, full-stack projects, and demos by Sudhir Kumar J, a freelance web developer in Chennai and CSE (AI & ML) student at SRM IST.",
+  "Freelance Full-Stack Web Developer in Chennai",
+  "Sudhir Kumar J builds responsive business websites, storefronts and full-stack applications for Chennai businesses. View completed work and interactive demos.",
   "/",
 );
 const heroWords = ["DESIGN.","DEVELOP.","DELIVER."];

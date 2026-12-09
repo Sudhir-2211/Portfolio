@@ -11,18 +11,18 @@ const dateFormat=new Intl.DateTimeFormat("en-IN",{dateStyle:"medium",timeStyle:"
 const formatDate=(value:string)=>dateFormat.format(new Date(value));
 const titles:Record<EnquiryStatus,string>={new:"New",contacted:"Contacted",ongoing:"Ongoing",converted:"Converted",closed:"Closed"};
 
-class AdminError extends Error {
+export class AdminError extends Error {
   constructor(message:string,readonly status:number){super(message);}
 }
 
-async function load<T>(path:string,init?:RequestInit):Promise<T> {
+export async function load<T>(path:string,init?:RequestInit):Promise<T> {
   const response=await fetch(path,{...init,cache:"no-store"});
   const result=await response.json();
   if (!response.ok) throw new AdminError(result.message || "The request could not be completed.",response.status);
   return result as T;
 }
 
-function Login({notice,onSuccess}: {notice:string;onSuccess:()=>void}) {
+export function Login({notice,onSuccess}: {notice:string;onSuccess:()=>void}) {
   const [pending,setPending]=useState(false);
   const [error,setError]=useState("");
   async function submit(event:FormEvent<HTMLFormElement>) {

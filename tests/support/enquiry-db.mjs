@@ -28,6 +28,8 @@ export async function createEnquiryDb() {
   `);
   const migration=await readFile(new URL("../../supabase/migrations/20261208000100_portfolio_enquiries.sql",import.meta.url),"utf8");
   await db.exec(migration);
+  const blogMigration=await readFile(new URL("../../supabase/migrations/20261209000100_portfolio_blog.sql",import.meta.url),"utf8");
+  await db.exec(blogMigration);
   await db.query("insert into auth.users (id) values ($1),($2)",[ownerId,strangerId]);
   await db.query("insert into public.enquiry_administrators (user_id) values ($1)",[ownerId]);
   return db;

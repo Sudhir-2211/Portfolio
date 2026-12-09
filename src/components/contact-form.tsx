@@ -3,6 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { budgets, projectTypes, validateEnquiry, type FieldErrors, type Enquiry } from "@/lib/enquiry";
+import {recordEnquirySuccess} from "./portfolio-analytics";
 
 export function ContactForm({ available }: { available: boolean }) {
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -40,6 +41,7 @@ export function ContactForm({ available }: { available: boolean }) {
       const saved=response.ok && typeof result.id==="string";
       setStatus({text: saved || !response.ok ? result.message : "I couldn’t confirm your enquiry was saved. Please retry.", success:saved});
       if (saved) {
+        recordEnquirySuccess();
         form.current?.reset();
         attempt.current=null;
       }

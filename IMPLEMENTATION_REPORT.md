@@ -104,3 +104,46 @@ Vercel's Hobby plan is limited to personal or noncommercial use. Vercel staff al
 
 The development server is available at [Home](http://localhost:3000/), [Contact](http://localhost:3000/contact) and [Admin](http://localhost:3000/admin), bound to `127.0.0.1:3000`.
 
+## Local SEO and 30-day blog
+
+### Implementation
+
+- The intended public URL is [Blog](https://sudhirkumar.me/blog) and the private workspace is [Blog management](https://sudhirkumar.me/admin/blog). The fullscreen menu links to the blog. The homepage keeps the approved layout and does not contain an article section.
+- The editorial listing includes a featured guide, search, category filters, images, reading times and pagination. Articles include article and breadcrumb structured data, canonical and social metadata, author and publication details, a table of contents when useful, editorial links, portfolio references, contact and sharing.
+- The workspace shares the existing Supabase administrator membership and session. It includes a content editor with SEO fields, category and tag controls, publication workflow, private previews, state counts, filters and the editorial calendar. Archive, unpublish and delete operations prompt for confirmation. Published slug changes prompt for confirmation because old article URLs will stop working.
+- Homepage, projects and contact metadata identify the developer and relevant services. The existing service schema and contact page describe the Chennai service area, including Anna Nagar, Korattur, Ambattur, Mogappair, Padi and Villivakkam. Articles provide distinct locality detail drawn from practical examples. Case study links identify completed work and demonstration sites.
+
+### Search intent and editorial research
+
+- Chennai results included independent service portfolios, agency portfolios, directories, locality service pages and cost guides. Hiring articles therefore include questions for shortlisting providers, acceptance examples and scope comparisons. Cost guides use labelled hypothetical budgets. No market volume or position estimates were inferred. [Independent provider example](https://webvaasal.in/about) · [Agency project portfolio](https://portfolio.ragadesigners.com/) · [Anna Nagar service result](https://freelancerx.in/services/website-development-in-anna-nagar-chennai/) · [Local provider directory](https://www.localsaathi.in/chennai/website-designers) · [Cost guide result](https://zerotoonedigital.com/website-cost-chennai-small-business-2026/)
+- The six locality guides cover different visitor and business needs. Anna Nagar covers hiring for appointment services. Korattur covers branch choice using completed client work. Ambattur covers specification-led B2B enquiries. Mogappair covers appointment confirmation. Padi covers trade quotes and service coverage. Villivakkam covers catalogues and pickup. Guide dates and links are in the [editorial calendar](BLOG_CONTENT_CALENDAR.md).
+- Technical SEO references include Google Search Central's starter, article markup and sitemap documentation. Performance and local-profile guides use the official platform resources. [SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) · [Article structured data](https://developers.google.com/search/docs/appearance/structured-data/article) · [Sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) · [Google Business Profile guidelines](https://support.google.com/business/answer/3038177) · [Web Vitals](https://web.dev/articles/vitals)
+
+### Deployment and publication
+
+| Check | Status |
+| --- | --- |
+| Editorial content | 30 original articles, 23,634 words across the campaign |
+| Supabase | Migration `20261209000100` applied and recorded in Personal Portfolio. Verified RLS, both blog policies and no anonymous insert or calendar activation permissions. |
+| Campaign | Ready to seed after the production app release. No campaign or public article rows in production. |
+| First publication | Next Chennai calendar day after the verified production app release at 09:00 IST. Actual date pending. |
+| Last publication | The 30th consecutive daily slot at 09:00 IST. Actual date pending. |
+| Publication mechanism | Supabase compares the scheduled UTC timestamp with its database clock. Uncached Next.js list, article and sitemap requests use the same eligibility filter. No daily job or deploy is required. |
+| GitHub and Vercel | The existing production branch and deployment were verified at `c967faa`. A push to `main` automatically deploys to the Hobby team. The blog release is pending a permitted production path within the ₹0 budget. |
+| Additional expenditure | ₹0 |
+
+Hobby is restricted to personal or noncommercial use. The confirmed linked project is on Hobby, and this release is designed to generate paid freelance enquiries. No plan change was purchased. [Vercel project](https://vercel.com/sudhir-kumar1/portfolio) · [Vercel Hobby terms](https://vercel.com/legal/terms#4-hobby-plan)
+
+### Verification
+
+- ESLint, TypeScript, and the optimized production build passed. All 24 public browser tests passed, including the homepage, menu, responsive layouts, case studies, demonstration pages and the contact form. The existing desktop project gallery emitted an image loading performance advisory during its passing test.
+- All nine database tests passed. They ran both migrations in embedded PostgreSQL, confirmed authorisation and future visibility boundaries, installed the actual 30-article corpus against a controlled deployment clock and verified atomic failure on a slug collision. Retrying the seed preserved owner edits.
+- All six integration tests passed. They covered private preview access, the article and sitemap transition at a controlled timestamp, metadata and structured data, category filtering, responsive layout, pagination, GA4 consent, existing Supabase enquiry storage and Resend notification handling. Resend used a local substitute, including a simulated failure. The notifications used the configured canonical-domain admin link. Fixture databases were ephemeral and browser assets were checked for server-only keys.
+- Live read-only checks verified the production migration record, RLS, no public insert or calendar activation grant, and successful anonymous calls to the public blog view and categories RPC. The production campaign contains zero active rows pending the web release.
+
+### Search Console and analytics
+
+- Search Console showed verified ownership of the Domain property, `sitemap.xml` submitted with `Success`, and the homepage indexed. The homepage was crawlable with indexing allowed. Its declared canonical was `https://sudhirkumar.me/` and Google selected the inspected URL. The live robots file references the custom-domain sitemap. The current production `/blog` returns 404 until the app is released. [Search Console property](https://search.google.com/search-console?resource_id=sc-domain%3Asudhirkumar.me) · [Live sitemap](https://sudhirkumar.me/sitemap.xml)
+- Vercel's existing dashboard offered to enable Web Analytics. The package integration is ready and requires dashboard enablement plus `VERCEL_WEB_ANALYTICS_ENABLED=1`. The integration uses visit consent and sends public page paths without search parameters. [Vercel setup](https://vercel.com/docs/analytics/quickstart) · [Vercel Analytics pricing](https://vercel.com/docs/analytics/limits-and-pricing)
+- No GA4 Measurement ID was available in the existing app or Vercel configuration. Optional GA4 support includes consent-gated public page views, engaged article visits, contact and WhatsApp clicks and successful enquiry events. The app sends no enquiry field values and strips search and query data from analytics page URLs. Follow the [analytics setup in the README](README.md#optional-blog-analytics) to configure GA4 on an eligible deployment.
+

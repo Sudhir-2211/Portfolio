@@ -3,8 +3,8 @@ import { ProjectLibrary } from "@/components/project-library";
 import { ContactCallout, SectionLabel } from "@/components/shared";
 import { pageMetadata } from "@/lib/metadata";
 
-const description = "Browse completed web development work and interactive website concepts by Sudhir Kumar J.";
-export const metadata = pageMetadata("Web Development Projects", description, "/projects");
+const description = "Explore a completed tailoring website for a Korattur business and interactive website concepts for healthcare, education and real estate.";
+export const metadata = pageMetadata("Web Development Projects in Chennai", description, "/projects");
 
 export default function ProjectsPage() {
   return <>

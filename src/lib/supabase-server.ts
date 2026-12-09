@@ -33,13 +33,23 @@ export function enquiryWriter() {
   });
 }
 
-export async function adminSession(request: Request) {
+export function publicReader() {
   const url = supabaseUrl();
   const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
   if (!url || !key) return;
-  const {hostname,protocol} = new URL(request.url);
-  const isLoopback = ["localhost","127.0.0.1","[::1]"].includes(hostname);
-  const secure = protocol === "https:" || !isLoopback;
+  return createClient(url, key, {
+    auth: {autoRefreshToken: false, persistSession: false, detectSessionInUrl: false},
+    global: {fetch: boundedFetch},
+  });
+}
+
+export async function adminSession(request?: Request) {
+  const url = supabaseUrl();
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
+  if (!url || !key) return;
+  const requestUrl = request && new URL(request.url);
+  const isLoopback = requestUrl && ["localhost","127.0.0.1","[::1]"].includes(requestUrl.hostname);
+  const secure = requestUrl?.protocol === "https:" || !isLoopback;
   const jar = await cookies();
   const options = {path:"/",httpOnly:true,secure,sameSite:"lax" as const};
   const client = createServerClient(url,key,{
@@ -47,13 +57,14 @@ export async function adminSession(request: Request) {
     global:{fetch:boundedFetch},
     cookies:{
       getAll:()=>jar.getAll(),
-      setAll:entries=>entries.forEach(({name,value,options:entryOptions})=>jar.set(name,value,{...entryOptions,...options})),
+      setAll:entries=>{ if (request) entries.forEach(({name,value,options:entryOptions})=>jar.set(name,value,{...entryOptions,...options})); },
     },
   });
   return {
     client,
     hadSession:jar.getAll().some(({name})=>name===adminCookie || name.startsWith(adminCookie+".")),
     clear:()=>{
+      if (!request) return;
       for (const {name} of jar.getAll()) {
         if (name===adminCookie || name.startsWith(adminCookie+".")) {
           jar.set(name,"",{...options,maxAge:0});

@@ -76,6 +76,27 @@ The database limits accepted submissions to five per ten-minute bucket for each 
 
 Verify a domain or subdomain you control in Resend using the DNS records from its dashboard. In Vercel Production, set a sending API key as the secret `RESEND_API_KEY` and a matching sender such as `SK.dev <portfolio@your-domain.example>` as `CONTACT_FROM`. Keep `SITE_URL` set to the public portfolio URL so the email can link to the private admin dashboard. New enquiries are saved in Supabase before Resend is called. Each email includes the submitted details, submission time, and the client’s email as Reply-To. Provider failure leaves the enquiry available in the inbox. [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)
 
+## Release the blog and activate the calendar
+
+1. Verify the linked production hosting permits the site's freelance lead generation within the agreed budget. The existing Vercel `main` branch integration deploys automatically when pushed. The Vercel team was on Hobby when checked on 9 December 2026. [Vercel plan terms](https://vercel.com/legal/terms#4-hobby-plan)
+2. Confirm migration `20261209000100` is recorded in the existing Supabase project's migration history. It has already been applied to Personal Portfolio. For a separate development environment, run the [blog migration](supabase/migrations/20261209000100_portfolio_blog.sql) after the enquiry migration.
+3. Use `SITE_URL=https://sudhirkumar.me` in the existing production deployment. After the deployment is Ready, verify `/blog` is live, `/admin/blog` uses the existing sign-in, and `/sitemap.xml` includes `/blog`. Note the actual UTC time the deployment became production-ready.
+4. Before the next 09:00 IST slot, run the production activation command below with that verified UTC timestamp. It uses the existing Supabase URL and server-only key from the environment or ignored `.env.local`. It checks the live blog canonical before writing. The transaction schedules all 30 posts or rolls back the entire seed. A retry returns the original schedule and preserves edits. A slug collision aborts the transaction without updating the existing article.
+
+```powershell
+node scripts/blog-calendar.mjs --activate-production 'YYYY-MM-DDTHH:mm:ssZ'
+```
+
+The command writes the actual launch-relative dates into `BLOG_CONTENT_CALENDAR.md`. Keep those dates in the release records. The dashboard shows the calendar and edits in IST. Scheduled records stay marked `scheduled` in storage, and the public view and dashboard treat them as published at the scheduled time. The database stores UTC instants. The list, article routes and sitemap read the current rule on every request. During rollout, the public sitemap should show the blog listing with no scheduled article URLs until the first slot. After it arrives, verify the first article's canonical and sitemap entry. Google discovers the published articles through the existing sitemap and internal links.
+
+For review, run `node scripts/blog-calendar.mjs --check`, `npm run test:db`, and `node --test tests/blog-db.test.mjs`. Run `npm run build` before `npm run test:integration`. On Windows, `CIRCLE_NODE_TOTAL=2` reduces Next.js build workers if needed. The integration suite uses loopback provider fixtures and never sends real notification emails.
+
+### Optional blog analytics
+
+- **Vercel Web Analytics.** In the existing Vercel project's **Analytics** tab, enable Web Analytics if permitted by the project's plan and budget. Add `VERCEL_WEB_ANALYTICS_ENABLED=1` to Production environment variables before the next production deployment. The integration records page views with visitor approval. [Vercel setup](https://vercel.com/docs/analytics/quickstart)
+- **GA4.** In Google Analytics open **Admin → Data collection and modification → Data streams → Web**, then select the stream for `https://sudhirkumar.me`. Copy its Measurement ID, starting with `G-`, into the Production environment variable `GA4_MEASUREMENT_ID`. Turn off Enhanced Measurement for that stream and remove any separate GA tag for this site before activation. The app emits its own page views and selected conversions with query strings excluded. [Enhanced Measurement settings](https://support.google.com/analytics/answer/9216061)
+- **Verification.** Redeploy after adding the variables. Open the blog in a private window and select **Allow analytics** in the footer preferences. In GA4 Realtime, look for `page_view`, `article_engaged` after 30 seconds of visible reading and reaching the middle of the article, `contact_cta_click`, `whatsapp_cta_click` and `enquiry_submitted` after a successful form submission. Use controlled enquiries and remove test records after verification. Select **Decline analytics** to withdraw permission. Admin and demonstration routes are excluded from tracking.
+
 Resend’s `onboarding@resend.dev` sender is for tests to the email address associated with the Resend account. Leave `CONTACT_FROM` unset on the public deployment until there is a verified sender. Gmail SMTP is a separate option that requires Gmail authentication and an SMTP integration. Google app passwords require a Google account with 2-Step Verification and app password availability. [Resend testing reference](https://resend.com/docs/dashboard/emails/send-test-emails) · [Google app passwords](https://support.google.com/accounts/answer/185833)
 
 
