@@ -37,7 +37,7 @@ test("an article becomes public at its scheduled instant and private preview is 
   expect(await (await client.get(previewUrl)).text()).toContain("Private article preview");
   expect((await request.get(route)).status()).toBe(404);
   expect(await (await request.get("/sitemap.xml")).text()).not.toContain(route);
-  expect(await (await request.get("/blog?q=controlled")).text()).not.toContain(fixture.excerpt);
+  expect(await (await request.get("/blog")).text()).not.toContain(fixture.excerpt);
   const post = await (await client.get(`${admin}?id=${id}`)).json();
 
   // Confirm the database clock promotes the record without any Next.js or admin request changing its status.

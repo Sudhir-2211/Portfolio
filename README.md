@@ -76,18 +76,13 @@ The database limits accepted submissions to five per ten-minute bucket for each 
 
 Verify a domain or subdomain you control in Resend using the DNS records from its dashboard. In Vercel Production, set a sending API key as the secret `RESEND_API_KEY` and a matching sender such as `SK.dev <portfolio@your-domain.example>` as `CONTACT_FROM`. Keep `SITE_URL` set to the public portfolio URL so the email can link to the private admin dashboard. New enquiries are saved in Supabase before Resend is called. Each email includes the submitted details, submission time, and the client’s email as Reply-To. Provider failure leaves the enquiry available in the inbox. [Resend domain verification](https://resend.com/docs/dashboard/domains/introduction)
 
-## Release the blog and activate the calendar
+## Operate the publishing calendar
 
-1. Verify the linked production hosting permits the site's freelance lead generation within the agreed budget. The existing Vercel `main` branch integration deploys automatically when pushed. The Vercel team was on Hobby when checked on 9 December 2026. [Vercel plan terms](https://vercel.com/legal/terms#4-hobby-plan)
-2. Confirm migration `20261209000100` is recorded in the existing Supabase project's migration history. It has already been applied to Personal Portfolio. For a separate development environment, run the [blog migration](supabase/migrations/20261209000100_portfolio_blog.sql) after the enquiry migration.
-3. Use `SITE_URL=https://sudhirkumar.me` in the existing production deployment. After the deployment is Ready, verify `/blog` is live, `/admin/blog` uses the existing sign-in, and `/sitemap.xml` includes `/blog`. Note the actual UTC time the deployment became production-ready.
-4. Before the next 09:00 IST slot, run the production activation command below with that verified UTC timestamp. It uses the existing Supabase URL and server-only key from the environment or ignored `.env.local`. It checks the live blog canonical before writing. The transaction schedules all 30 posts or rolls back the entire seed. A retry returns the original schedule and preserves edits. A slug collision aborts the transaction without updating the existing article.
+The 30 production articles were loaded on 10 December 2026. The first article went live immediately. The other 29 slots run daily at 09:00 IST (03:30 UTC) from 11 December 2026 to 8 January 2027. [Editorial calendar](BLOG_CONTENT_CALENDAR.md) · [Blog management](https://sudhirkumar.me/admin/blog)
 
-```powershell
-node scripts/blog-calendar.mjs --activate-production 'YYYY-MM-DDTHH:mm:ssZ'
-```
+Supabase controls visibility at the stored timestamp. The listing, detail pages and sitemap query it on each request. The dashboard displays the effective status and accepts schedule edits in IST. Vercel deployments and the local calendar generator leave Supabase publication dates intact. The generator checks or renders the source calendar with `--check` or `--calendar`.
 
-The command writes the actual launch-relative dates into `BLOG_CONTENT_CALENDAR.md`. Keep those dates in the release records. The dashboard shows the calendar and edits in IST. Scheduled records stay marked `scheduled` in storage, and the public view and dashboard treat them as published at the scheduled time. The database stores UTC instants. The list, article routes and sitemap read the current rule on every request. During rollout, the public sitemap should show the blog listing with no scheduled article URLs until the first slot. After it arrives, verify the first article's canonical and sitemap entry. Google discovers the published articles through the existing sitemap and internal links.
+For a separate development database, apply the [blog migration](supabase/migrations/20261209000100_portfolio_blog.sql) after the enquiry migration. The production site uses `SITE_URL=https://sudhirkumar.me`.
 
 For review, run `node scripts/blog-calendar.mjs --check`, `npm run test:db`, and `node --test tests/blog-db.test.mjs`. Run `npm run build` before `npm run test:integration`. On Windows, `CIRCLE_NODE_TOTAL=2` reduces Next.js build workers if needed. The integration suite uses loopback provider fixtures and never sends real notification emails.
 

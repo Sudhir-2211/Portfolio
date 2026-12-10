@@ -12,7 +12,7 @@ export function generateStaticParams() { return projects.map(({slug}) => ({slug}
 export async function generateMetadata({params}: Props) {
   const {slug} = await params;
   const project = projects.find(item => item.slug === slug);
-  return project ? pageMetadata(project.title, project.description, `/projects/${slug}`, project.images[0]) : {};
+  return project ? pageMetadata(`${project.title} Case Study`, project.description, `/projects/${slug}`, project.images[0]) : {};
 }
 
 export default async function CaseStudy({params}: Props) {
@@ -43,7 +43,9 @@ export default async function CaseStudy({params}: Props) {
     </section>}
 
     <section className="section"><div className="wrap case-content">
-      <div><SectionLabel>Case study</SectionLabel><h2>Project overview<span>.</span></h2><p className="case-intro">{project.description}</p><h3>Objective</h3><p>{project.objective}</p><h3>Scope</h3><p>{project.scope}</p></div>
+      <div><SectionLabel>Case study</SectionLabel><h2>Project overview<span>.</span></h2><p className="case-intro">{project.description}</p><h3>Objective</h3><p>{project.objective}</p><h3>Scope</h3><p>{project.scope}</p>
+        {project.kind === "client" && <Link className="back-link" href="/blog/choose-web-developer-chennai">Read the Chennai web developer hiring guide <ArrowRight size={16} aria-hidden="true"/></Link>}
+      </div>
       <div><h3>Role</h3><p>{project.role}</p><h3>Features</h3><ul className="case-features">{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul><h3>Implementation</h3><ul className="stack-tags" aria-label="Technology used">{project.stack.map(item => <li key={item}>{item}</li>)}</ul></div>
     </div></section>
 
