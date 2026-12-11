@@ -8,6 +8,9 @@ import {blogDate, blogStatuses, defaultBlogImage, defaultBlogImageAlt, effective
 import {AdminError, Login, load} from "./admin-dashboard";
 
 const endpoint = "/api/admin/blog";
+const publicationEndpoint = `${endpoint}/publication`;
+type PublishingRun = {id: string; source: string; started_at: string; finished_at: string | null; status: string; published_count: number; notice_count: number; error: string | null};
+type PublishingHistory = {recent: PublishingRun[]; automated: PublishingRun | null; failed: number; expired: number};
 const statuses: Record<BlogStatus, string> = {draft: "Draft", scheduled: "Scheduled", published: "Published", archived: "Archived"};
 const pageSize = 12;
 
@@ -84,6 +87,8 @@ export function AdminBlog() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [publishing, setPublishing] = useState<PublishingHistory>();
+  const [publishingError, setPublishingError] = useState("");
   const editor = useRef<HTMLDivElement>(null);
 
   function failed(failure: unknown) {
@@ -114,11 +119,27 @@ export function AdminBlog() {
     return () => {controller.abort(); window.clearInterval(timer);};
   }, [refresh]);
 
+  useEffect(() => {
+    if (mode !== "ready") return;
+    const controller = new AbortController();
+    const update = () => void load<PublishingHistory>(publicationEndpoint, {signal: controller.signal}).then(history => {
+      if (controller.signal.aborted) return;
+      setPublishing(history);
+      setPublishingError("");
+    }).catch(failure => {
+      if (!controller.signal.aborted) setPublishingError(failure instanceof Error ? failure.message : "Publishing history is unavailable.");
+    });
+    update();
+    const timer = window.setInterval(update, 30_000);
+    return () => {controller.abort(); window.clearInterval(timer);};
+  }, [mode, refresh]);
+
   const counts: Record<BlogStatus, number> = {draft: 0, scheduled: 0, published: 0, archived: 0};
   const visibleStatuses = new Map(posts.map(post => [post.id, effectiveBlogStatus(post, clock)]));
   for (const value of visibleStatuses.values()) counts[value]++;
   const order = (a: BlogAdminSummary, b: BlogAdminSummary) => (a.scheduled_at ?? "").localeCompare(b.scheduled_at ?? "");
   const upcoming = posts.filter(post => visibleStatuses.get(post.id) === "scheduled").sort(order);
+  const overdue = posts.filter(post => post.status === "scheduled" && visibleStatuses.get(post.id) === "published").length;
   const calendar = posts.filter(post => post.campaign_day !== null && post.status !== "archived").sort((a, b) => (a.campaign_day ?? 0) - (b.campaign_day ?? 0));
   const categories = [...new Set(posts.map(post => post.category))].sort();
   const tags = [...new Set(posts.flatMap(post => post.tags))].sort();
@@ -152,7 +173,22 @@ export function AdminBlog() {
       })}>Sign out</button>
     </div></div>
     {notice && <p className="admin-notice" role="status">{notice}</p>}{error && <p className="admin-error" role="alert">{error}</p>}
-    <dl className="admin-counts">{[["Total articles", posts.length], ...blogStatuses.map(status => [statuses[status], counts[status]])].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <dl className="admin-counts">{[["Total articles", posts.length], ...blogStatuses.map(status => [statuses[status], counts[status]]), ["Overdue jobs", overdue]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <section className="admin-panel admin-blog-calendar" aria-labelledby="publication-monitor-title">
+      <div className="admin-actions admin-blog-title"><h2 id="publication-monitor-title">Publishing monitor</h2>
+        <button type="button" className="admin-action" disabled={busy} onClick={() => void operation(async () => {
+          try {
+            const result = await load<{busy: boolean; published: number; notices: number}>(publicationEndpoint, {method: "POST"});
+            setNotice(result.busy ? "A publishing run is already in progress." : `Publishing check complete. ${result.published} promoted, ${result.notices} notifications sent.`);
+          } finally {setRefresh(value => value + 1);}
+        })}>Retry publishing</button></div>
+      {publishingError && <p className="admin-error" role="status">{publishingError}</p>}
+      <p>{publishing?.automated?.finished_at ? `Last successful automated run ${blogDate(publishing.automated.finished_at, true)}` : "No successful automated run recorded."}</p>
+      <p>{publishing?.failed ?? 0} failed runs{publishing?.expired ? ` · ${publishing.expired} notifications need delivery review` : ""}</p>
+      {publishing?.recent.length ? <details><summary>Recent execution logs</summary><ol>{publishing.recent.map(run => <li key={run.id}>
+        <strong>{run.source} · {run.status}</strong><span>{blogDate(run.started_at, true)} · {run.published_count} promoted · {run.notice_count} notified</span>{run.error && <span>{run.error}</span>}
+      </li>)}</ol></details> : null}
+    </section>
     <section className="admin-panel admin-blog-calendar" aria-labelledby="blog-calendar-title">
       <div className="admin-actions admin-blog-title"><h2 id="blog-calendar-title">30-day editorial calendar</h2>
         <button className="admin-action" disabled={busy || !upcoming.length} onClick={() => {

@@ -114,6 +114,12 @@ The redesign draws its motion and editorial pacing from [Playmaker Studio](https
 
 Barlow Condensed, Manrope, IBM Plex Mono and Instrument Serif are self-hosted from Fontsource under their bundled licenses.
 
+## Production publishing jobs
+
+Apply `20261211000100_blog_publication_jobs.sql` after the blog schema migration. Set a strong, server-only `CRON_SECRET` in Vercel Production. The application also uses the existing server Supabase key, `SITE_URL`, and verified Resend sender. The daily job runs at 03:30 UTC (09:00 IST). The recovery check runs every 10 minutes at UTC minutes 05, 15, 25, 35, 45, and 55. Both use the Supabase clock and preserve scheduled publication times. Neither job reseeds the calendar.
+
+The [blog workspace](https://sudhirkumar.me/admin/blog) shows the last automated run, failed runs, overdue jobs, and a manual retry. The public view also makes due rows visible if the job is delayed. Notifications use a durable per-article record and a Resend idempotency key. Check the dashboard and Resend delivery history if an ambiguous delivery is older than the retry window.
+
 ## Motion
 
 GSAP and ScrollTrigger handle the portfolio animation. Lenis runs on desktop with a fine pointer when motion is allowed. Desktop featured work uses native sticky positioning and scroll-synchronized horizontal movement. Touch and reduced-motion layouts use ordinary document scrolling. The intro runs on the first direct Home visit in a browser session and tracks the home layout, font and optional portrait initialization.

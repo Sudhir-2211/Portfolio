@@ -19,6 +19,7 @@ export default defineConfig({
         CONTACT_CLIENT_IP_HEADER:"x-fixture-client-ip",RESEND_API_KEY:"fixture-notification-key",CONTACT_FROM:"SK.dev <portfolio@example.test>",
         SITE_URL:"https://portfolio.example.test",
         GA4_MEASUREMENT_ID:"G-FIXTUREABC",
+        CRON_SECRET:"fixture-blog-cron-secret",
         NODE_OPTIONS:"--import ./tests/support/intercept-notifications.mjs",
       },
     },

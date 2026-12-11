@@ -93,3 +93,40 @@ test("activation aborts every write on a slug collision", async () => {
     assert.equal((await db.query("select count(*)::int as count from public.blog_posts")).rows[0].count, 1);
   } finally {await db.close();}
 });
+
+test("the production job promotes overdue rows once and recovers interrupted work", async () => {
+  const db = await createEnquiryDb();
+  try {
+    const due = new Date(Date.now() - 60_000);
+    const first = (await insert(db, "missed", "scheduled", due)).rows[0].id;
+    await insert(db, "still-private", "scheduled", new Date(Date.now() + 86_400_000));
+    await insert(db, "draft-clock", "draft", due);
+    const job = (sql, args) => withRole(db, "service_role", {}, async tx => (await tx.query(sql, args)).rows[0].value);
+    const begin = source => job("select public.begin_blog_publication($1) as value", [source]);
+    const finish = (id, error) => job("select public.finish_blog_publication($1,$2) as value", [id, error]);
+    await assert.rejects(withRole(db, "anon", {}, tx => tx.exec("select public.begin_blog_publication('daily')")), {code:"42501"});
+    const scheduled = await begin("daily");
+    assert.equal(scheduled.published_count, 1);
+    assert.equal(scheduled.pending[0].id, first);
+    assert.equal(Date.parse(scheduled.pending[0].published_at), +due);
+    assert.equal((await begin("recovery")).busy, true);
+    await db.query("update public.blog_publication_runs set started_at=now()-interval '3 minutes' where id=$1", [scheduled.run_id]);
+    const recovery = await begin("recovery");
+    assert.equal(recovery.published_count, 0);
+    assert.equal(recovery.pending[0].id, first);
+    assert.equal(await finish(recovery.run_id,"Resend timed out"), scheduled.run_id);
+    const retry = await begin("recovery");
+    await job("select public.record_blog_publication_alert($1) as value", [scheduled.run_id]);
+    assert.equal(await finish(retry.run_id,"Resend timed out"), null);
+    const delivered = await begin("recovery");
+    assert.equal(await job("select public.record_blog_publication_notice($1,$2,$3,null) as value", [delivered.run_id, first,"fixture-email-id"]), true);
+    assert.equal(await finish(delivered.run_id, null), null);
+    const duplicate = await begin("recovery");
+    assert.equal(duplicate.published_count, 0);
+    assert.deepEqual(duplicate.pending, []);
+    assert.equal((await db.query("select count(*)::int as count from public.blog_publication_notices")).rows[0].count, 1);
+    assert.deepEqual((await db.query("select slug from public.blog_posts where status='published'")).rows, [{slug:"missed"}]);
+    await assert.rejects(withRole(db,"anon",{},tx=>tx.exec("select * from public.blog_publication_runs")),{code:"42501"});
+    assert.equal((await withRole(db,"authenticated",stranger,tx=>tx.query("select id from public.blog_publication_runs"))).rows.length,0);
+  } finally {await db.close();}
+});

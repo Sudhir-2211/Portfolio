@@ -41,3 +41,20 @@ export const covers = {
   fieldnote: ["projects/school-desktop.webp", "Fieldnote Academy school concept website as viewed on desktop", ["fieldnote-academy"]],
   stillwell: ["projects/estate-desktop.webp", "Stillwell Properties concept website as viewed on desktop", ["stillwell-properties"]],
 };
+
+export const editorialImages = {
+  consultation: ["blog/developer-consultation.webp", "Illustration of a developer and business owner reviewing a website brief"],
+  budget: ["blog/website-budget.webp", "Calculator and proposal sheets beside a laptop"],
+  local: ["blog/chennai-business.webp", "Illustration of shopfronts along a Chennai neighbourhood street"],
+  commerce: ["blog/online-store.webp", "Illustration of a shop owner preparing online orders beside a laptop"],
+  analytics: ["blog/site-analytics.webp", "Illustrative web analytics chart on a dark monitor"],
+  development: ["blog/development-studio.webp", "Keyboard and development monitor in an amber-lit workspace"],
+};
+
+const editorialByDay = ["consultation", "budget", "consultation", "local", "local", "consultation", "commerce", null, null, null,
+  "commerce", "development", "development", "budget", "local", "local", "commerce", "analytics", "local", "analytics",
+  "development", "budget", "commerce", null, null, "development", "budget", "development", "consultation", "analytics"];
+
+export function articleImage(day, fallback) {
+  return editorialImages[editorialByDay[day - 1]] ?? fallback;
+}

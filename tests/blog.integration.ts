@@ -63,6 +63,13 @@ test("an article becomes public at its scheduled instant and private preview is 
   for (const width of [390, 820, 1440]) {
     await page.setViewportSize({width, height: 920});
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const feature = page.locator(".blog-feature");
+    const image = await feature.locator(".blog-thumbnail").boundingBox();
+    const copy = await feature.locator(".blog-card-copy").boundingBox();
+    expect(image).toBeTruthy();
+    expect(copy).toBeTruthy();
+    if (width <= 700) expect(image!.y + image!.height).toBeLessThanOrEqual(copy!.y + 1);
+    else expect(image!.x + image!.width).toBeLessThanOrEqual(copy!.x + 1);
   }
   await page.getByLabel("Search articles").fill("controlled");
   await page.getByRole("button", {name: "Search", exact: true}).click();
@@ -77,6 +84,15 @@ test("an article becomes public at its scheduled instant and private preview is 
   expect((await request.get(route)).status()).toBe(404);
   const archived = await (await client.get(`${admin}?id=${id}`)).json();
   expect((await client.delete(admin, {data: {id, updated_at: archived.updated_at}})).status()).toBe(200);
+});
+
+test("the scheduler rejects unauthenticated and incorrect bearer credentials", async ({request}) => {
+  expect((await request.get("/api/cron/blog/daily")).status()).toBe(401);
+  const response = await request.get("/api/cron/blog/recovery", {headers: {authorization: "Bearer incorrect-job-credential"}});
+  expect(response.status()).toBe(401);
+  expect(await response.json()).toEqual({ok: false});
+  expect(response.headers()["cache-control"]).toBe("no-store");
+  expect((await request.post("/api/admin/blog/publication")).status()).toBe(401);
 });
 
 test("blog browsing filters and pagination link to crawlable results", async ({page}) => {

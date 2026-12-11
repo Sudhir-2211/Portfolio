@@ -2,6 +2,8 @@
 
 This is the production launch schedule recorded on 10 December 2026. The admin dashboard shows current status and any subsequent editorial changes.
 
+On 11 December the December 10 and 11 articles were verified on production. All 30 slugs were unique. Each of the 28 future slots matched 09:00 IST, starting 12 December and ending 8 January.
+
 The first article was published immediately. All subsequent articles use 09:00 IST (03:30 UTC) from 11 December 2026 through 8 January 2027. Each article links to the contact page. Public article links appear when their destination becomes eligible.
 
 | Day | Article | Primary keyword | Search intent | Location | Publication date and time (IST) | Launch status | Internal links |

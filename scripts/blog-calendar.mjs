@@ -1,12 +1,12 @@
 import {access, readFile, writeFile} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
-import {calendar, covers} from "../content/blog/calendar.mjs";
+import {calendar, covers, articleImage} from "../content/blog/calendar.mjs";
 
 export async function readEditorial() {
   return Promise.all(calendar.map(async ([slug, title, seoTitle, description, keyword, keywords, intent, location, category, cover], index) => {
     const content = (await readFile(new URL(`../content/blog/${slug}.md`, import.meta.url), "utf8")).trim();
     const images = cover.split(",").map(name => covers[name]);
-    const [image, alt] = images[0];
+    const [image, alt] = articleImage(index + 1, images[0]);
     const tags = [...new Set([category, ...location.split(", ")])];
     const article = {slug, title, seo_title: seoTitle, meta_description: description, excerpt: description, content,
       primary_keyword: keyword, secondary_keywords: keywords.split(", "), category, tags, featured_image: `/images/${image}`,
